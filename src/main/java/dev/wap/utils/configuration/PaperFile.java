@@ -2,22 +2,27 @@ package dev.wap.utils.configuration;
 
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
 
 public class PaperFile {
 
-    private static File file;
-    private static FileConfiguration fileConfiguration;
+    private final File file;
+    private FileConfiguration fileConfiguration;
 
-    public PaperFile(File dataFolder, String fileName) {
-        file = new File(dataFolder, fileName);
-        if(!file.exists()) {
-            try {
-                file.createNewFile();
-            } catch (IOException e) {
-                //
+    public PaperFile(JavaPlugin plugin, String fileName) {
+        file = new File(plugin.getDataFolder(), fileName);
+        if (!file.exists()) {
+            if (plugin.getResource(fileName) != null) {
+                plugin.saveResource(fileName, false);
+            } else {
+                try {
+                    file.createNewFile();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
             }
         }
         fileConfiguration = YamlConfiguration.loadConfiguration(file);
